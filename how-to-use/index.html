@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How to connect Apple Pay to any AI via GitHub — Lamp</title>
+<meta name="description" content="Sync your Apple Pay transactions directly into a GitHub repository to easily analyze your spending from Cursor, ChatGPT, or Claude.">
+
+<link rel="icon" type="image/png" href="/orb.png">
+<link rel="apple-touch-icon" href="/orb.png">
+
+<meta property="og:title" content="How to connect Apple Pay to any AI via GitHub">
+<meta property="og:description" content="Sync your Apple Pay transactions directly into a GitHub repository to analyze spending from any AI.">
+<meta property="og:image" content="/orb.png">
+<meta property="og:type" content="article">
+<meta name="twitter:card" content="summary_large_image">
+
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body {
+    background: #fff;
+    color: #1d1d1f;
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Inter", system-ui, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    overflow-x: clip;
+  }
+  a { color: inherit; text-decoration: none; }
+  img { display: block; max-width: 100%; }
+
+  /* NAV */
+  .nav {
+    position: sticky; top: 0; z-index: 50;
+    background: rgba(255,255,255,0.82);
+    backdrop-filter: saturate(180%) blur(20px);
+    -webkit-backdrop-filter: saturate(180%) blur(20px);
+  }
+  .nav-inner {
+    display: flex; justify-content: space-between; align-items: center;
+    max-width: 1120px;
+    margin: 0 auto;
+    padding: 26px 40px;
+  }
+  .nav-logo { height: 44px; filter: invert(1); display: block; }
+  .nav-link {
+    font-size: 17px; font-weight: 500;
+    color: #1d1d1f;
+    transition: color 0.25s ease;
+    letter-spacing: -0.01em;
+  }
+  .nav-link:hover { color: #86868b; }
+
+  /* ARTICLE */
+  .article {
+    max-width: 720px;
+    margin: 0 auto;
+    padding: 80px 32px 120px;
+  }
+
+  .article .crumbs {
+    font-size: 13px;
+    color: #86868b;
+    margin-bottom: 32px;
+    letter-spacing: -0.005em;
+  }
+  .article .crumbs a {
+    color: #86868b;
+    transition: color 0.2s ease;
+  }
+  .article .crumbs a:hover { color: #1d1d1f; }
+  .article .crumbs .sep { margin: 0 8px; }
+
+  .article h1 {
+    font-size: clamp(36px, 5vw, 56px);
+    line-height: 1.06;
+    font-weight: 500;
+    letter-spacing: -0.03em;
+    margin-bottom: 24px;
+  }
+
+  .article .lede {
+    font-size: 21px;
+    line-height: 1.5;
+    color: #6e6e73;
+    margin-bottom: 24px;
+    font-weight: 400;
+    letter-spacing: -0.01em;
+  }
+
+  .article .meta {
+    font-size: 13px;
+    color: #86868b;
+    margin-bottom: 64px;
+    padding-bottom: 28px;
+    border-bottom: 1px solid #f2f2f4;
+  }
+
+  .article h2 {
+    font-size: 30px;
+    line-height: 1.15;
+    font-weight: 500;
+    letter-spacing: -0.022em;
+    margin: 56px 0 20px;
+    color: #1d1d1f;
+  }
+  .article h2:first-of-type { margin-top: 0; }
+
+  .article p {
+    font-size: 18px;
+    line-height: 1.65;
+    color: #1d1d1f;
+    margin-bottom: 22px;
+    letter-spacing: -0.005em;
+  }
+
+  .article p strong, .article li strong { font-weight: 600; color: #1d1d1f; }
+  .article p em, .article li em { font-style: italic; color: #6e6e73; }
+
+  .article a.inline {
+    color: #1d1d1f;
+    border-bottom: 1px solid #d2d2d7;
+    transition: border-color 0.2s ease;
+  }
+  .article a.inline:hover { border-bottom-color: #1d1d1f; }
+
+  .article ol, .article ul {
+    padding-left: 0;
+    margin: 0 0 32px;
+    list-style: none;
+  }
+  .article ol li, .article ul li {
+    font-size: 18px;
+    line-height: 1.65;
+    color: #1d1d1f;
+    margin-bottom: 14px;
+    padding-left: 36px;
+    position: relative;
+    letter-spacing: -0.005em;
+  }
+  .article ol { counter-reset: item; }
+  .article ol li::before {
+    content: counter(item) ".";
+    counter-increment: item;
+    position: absolute;
+    left: 0;
+    top: 0;
+    color: #86868b;
+    font-variant-numeric: tabular-nums;
+    font-weight: 500;
+  }
+  .article ul li::before {
+    content: '';
+    position: absolute;
+    left: 8px;
+    top: 0.7em;
+    width: 5px; height: 5px;
+    border-radius: 50%;
+    background: #86868b;
+  }
+
+  .article code.inline {
+    background: #f5f5f7;
+    border-radius: 6px;
+    padding: 2px 8px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 0.92em;
+    color: #1d1d1f;
+  }
+
+  .article pre {
+    background: #1d1d1f;
+    color: #d2d2d7;
+    border-radius: 14px;
+    padding: 24px 28px;
+    margin: 28px 0 32px;
+    overflow-x: auto;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 14px;
+    line-height: 1.7;
+  }
+  .article pre.light {
+    background: #f5f5f7;
+    color: #1d1d1f;
+  }
+  .article pre code { background: none; padding: 0; font-size: inherit; color: inherit; }
+
+  .article .figure {
+    margin: 36px 0;
+    border-radius: 16px;
+    overflow: hidden;
+    background: #f5f5f7;
+  }
+  .article .figure img {
+    width: 100%;
+    height: auto;
+    display: block;
+  }
+
+  .article .quote {
+    font-size: 22px;
+    line-height: 1.4;
+    font-weight: 500;
+    letter-spacing: -0.015em;
+    color: #1d1d1f;
+    border-left: 3px solid #1d1d1f;
+    padding-left: 24px;
+    margin: 36px 0;
+  }
+
+  /* FOOTER */
+  .footer {
+    max-width: 1120px;
+    margin: 0 auto;
+    padding: 80px 40px 60px;
+    display: flex; flex-direction: column; align-items: flex-start;
+    gap: 18px;
+    font-size: 12px; color: #86868b;
+  }
+  .footer .lg { height: 44px; filter: invert(1); }
+
+  @media (max-width: 720px) {
+    .nav-inner { padding: 16px 20px; }
+    .article { padding: 48px 20px 80px; }
+    .article h1 { font-size: 34px; }
+    .article .lede { font-size: 18px; }
+    .article h2 { font-size: 24px; margin-top: 44px; }
+    .article p, .article ol li, .article ul li { font-size: 16px; }
+    .footer { padding: 60px 20px 40px; }
+  }
+
+  /* Reveal animations (same as homepage) */
+  [data-reveal] {
+    opacity: 0;
+    transform: translateY(20px);
+    transition:
+      opacity 0.8s cubic-bezier(0.16, 1, 0.3, 1),
+      transform 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+    will-change: opacity, transform;
+  }
+  [data-reveal].in { opacity: 1; transform: none; }
+  @media (prefers-reduced-motion: reduce) {
+    [data-reveal] { opacity: 1 !important; transform: none !important; transition: none !important; }
+  }
+</style>
+</head>
+<body>
+
+  <nav class="nav">
+    <div class="nav-inner">
+      <a href="/"><img src="/lamp.svg" class="nav-logo" alt="lamp"></a>
+      <a class="nav-link" href="/how-to-use">How to use</a>
+    </div>
+  </nav>
+
+  <article class="article">
+
+    <div class="crumbs" data-reveal>
+      <a href="/">Home</a>
+      <span class="sep">·</span>
+      How to use
+    </div>
+
+    <h1 data-reveal>How to connect Apple&nbsp;Pay to any&nbsp;AI via GitHub</h1>
+
+    <p class="lede" data-reveal>Sync your Apple Pay transactions directly into a GitHub repository to easily analyze your spending from Cursor, ChatGPT, or Claude.</p>
+
+    <div class="meta" data-reveal>May 25, 2026 · 6 min read</div>
+
+    <p data-reveal>Manual CSV exports for your financial data are dead. By syncing your Apple&nbsp;Pay transactions directly into a Git repository, you create a portable context vault.</p>
+
+    <p data-reveal>The core idea: <strong>Git is the universal interface for AI.</strong></p>
+
+    <p data-reveal>Once your spending data is structured as Markdown in a GitHub repository, you aren't locked into a single AI app. You can ask GPT‑5 in ChatGPT to categorize your spending, use Claude 4.6 to draft a budget, or open the repo right in Cursor to build custom scripts against your transaction history.</p>
+
+    <p data-reveal>Here is how to set up an automated Apple Pay stream to your GitHub repo.</p>
+
+    <figure class="figure" data-reveal>
+      <img src="/blog/apple-pay-apps.png" alt="Lamp App Library showing Apple Pay Integration">
+    </figure>
+
+    <h2 data-reveal>The architecture</h2>
+
+    <ol data-reveal>
+      <li><strong>GitHub Repository</strong> — the destination for your transactions.</li>
+      <li><strong>Lamp</strong> — the bridge that catches data and commits it cleanly to your repo.</li>
+      <li><strong>Apple Shortcuts</strong> — the trigger that fires when you use Apple Pay.</li>
+    </ol>
+
+    <h2 data-reveal>Step 1 · Create your context repo</h2>
+
+    <p data-reveal>First, you need a home for your context. We recommend keeping it private.</p>
+
+    <figure class="figure" data-reveal>
+      <img src="/blog/github-signup.png" alt="GitHub Sign Up">
+    </figure>
+
+    <ol data-reveal>
+      <li>Sign up for a <a class="inline" href="https://github.com" target="_blank" rel="noopener">GitHub</a> account if you don't already have one.</li>
+      <li>Sign in to <a class="inline" href="/">Lamp</a> using your GitHub account.</li>
+    </ol>
+
+    <figure class="figure" data-reveal>
+      <img src="/blog/lamp-repos.png" alt="Lamp Connected Repositories">
+    </figure>
+
+    <ol start="3" data-reveal>
+      <li style="counter-reset: item 2;">Under <strong>Connected repos</strong>, click <strong>Create new</strong> to automatically generate a private GitHub repository for your context. Lamp will now have permission to push markdown files into this repo whenever a new event occurs.</li>
+    </ol>
+
+    <h2 data-reveal>Step 2 · Connect Apple Pay to Lamp</h2>
+
+    <p data-reveal>Now we set up the actual data stream from your iPhone.</p>
+
+    <figure class="figure" data-reveal>
+      <img src="/blog/apple-pay-install.png" alt="Lamp Apple Pay Installation Steps">
+    </figure>
+
+    <p data-reveal>iOS has native triggers for Apple Wallet transactions via the Shortcuts app.</p>
+
+    <ol data-reveal>
+      <li>In Lamp, go to the App Library and add <strong>Apple Pay</strong>. Lamp will generate a unique Webhook URL for you.</li>
+      <li>Open <strong>Shortcuts</strong> on your iPhone and go to the <strong>Automation</strong> tab.</li>
+      <li>Tap <strong>+</strong> and select <strong>Transaction</strong> (under Wallet).</li>
+      <li>Select the cards you want to monitor, and choose <strong>Run Immediately</strong>.</li>
+      <li>For the action, choose <strong>Get Contents of URL</strong>.</li>
+      <li>Set the method to <code class="inline">POST</code> and paste your Lamp Webhook URL.</li>
+      <li>Map the Transaction Amount, Merchant, and Date into the JSON body (Lamp provides a one‑tap shortcut to download this automatically).</li>
+    </ol>
+
+    <h2 data-reveal>Step 3 · Your Git repo is the API</h2>
+
+    <p data-reveal>Instead of dumping raw JSON, Lamp catches the webhook and commits a formatted Markdown delta to your GitHub repository. Modern models parse Markdown much faster and more reliably than raw data.</p>
+
+    <p data-reveal>The repository structure will look like this:</p>
+
+    <pre data-reveal><code>lamp-context/
+└── apple-pay/
+    ├── _summary.md
+    └── 2026/
+        └── 05/
+            ├── 132401-blue-bottle.md
+            └── 091200-whole-foods.md</code></pre>
+
+    <p data-reveal>The <code class="inline">_summary.md</code> file maintains a running ledger. Only the delta goes to the model.</p>
+
+    <pre class="light" data-reveal><code>## May 2026
+
+- **May 25**: $4.50 at *Blue Bottle Coffee* (Food &amp; Drink)
+- **May 24**: $142.00 at *Whole Foods* (Groceries)
+
+**Monthly Total**: $146.50</code></pre>
+
+    <h2 data-reveal>Step 4 · Talk to your data anywhere</h2>
+
+    <p data-reveal>Because the context lives in GitHub, it's instantly accessible everywhere. You can easily connect it directly to ChatGPT.</p>
+
+    <figure class="figure" data-reveal>
+      <img src="/blog/chatgpt-github-1.png" alt="Adding GitHub to ChatGPT">
+    </figure>
+
+    <ol data-reveal>
+      <li>Open ChatGPT and click the <strong>+</strong> (attachment) button.</li>
+      <li>Select <strong>GitHub</strong> from the menu.</li>
+    </ol>
+
+    <figure class="figure" data-reveal>
+      <img src="/blog/chatgpt-github-2.png" alt="Selecting Repository in ChatGPT">
+    </figure>
+
+    <ol start="3" data-reveal>
+      <li style="counter-reset: item 2;">Authorize ChatGPT to access your GitHub account if you haven't already.</li>
+      <li>Select the <code class="inline">lamp-context</code> repository you created earlier.</li>
+      <li>Ask your prompt: <em>"Analyze my discretionary spending in the apple-pay summary and give me three ways to cut 15% next month."</em></li>
+    </ol>
+
+    <p data-reveal><strong>Cursor &amp; Copilot:</strong> You can also open the same repository directly in your IDE (like Cursor) to write scripts against your transactions or ask questions in the sidebar.</p>
+
+    <p class="quote" data-reveal>By separating your data from the AI interface, your context stays yours — ready for whichever model comes next.</p>
+
+  </article>
+
+  <footer class="footer">
+    <img src="/lamp.svg" class="lg" alt="lamp">
+    <div>© 2026 Lamp AI, Inc.</div>
+  </footer>
+
+  <script>
+    (function() {
+      var prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (prefersReduced) {
+        document.querySelectorAll('[data-reveal]').forEach(function(el){ el.classList.add('in'); });
+        return;
+      }
+      var io = new IntersectionObserver(function(entries) {
+        entries.forEach(function(entry) {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('in');
+            io.unobserve(entry.target);
+          }
+        });
+      }, { threshold: 0.1, rootMargin: '0px 0px -8% 0px' });
+      document.querySelectorAll('[data-reveal]').forEach(function(el) { io.observe(el); });
+    })();
+  </script>
+
+</body>
+</html>

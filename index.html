@@ -1,0 +1,557 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lamp — Portable context. Usable by AI.</title>
+<meta name="description" content="Lamp makes context portable and usable by AI. Connect apps, files, inboxes, notes, and repos into one private layer your agents can read from and act through.">
+
+<link rel="icon" type="image/png" href="/orb.png">
+<link rel="apple-touch-icon" href="/orb.png">
+
+<meta property="og:title" content="Lamp — Portable context. Usable by AI.">
+<meta property="og:description" content="Connect apps, files, inboxes, notes, and repos into one private layer your agents can read from and act through.">
+<meta property="og:image" content="/orb.png">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
+
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body {
+    background: #fff;
+    color: #1d1d1f;
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Inter", system-ui, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    overflow-x: clip;
+  }
+  a { color: inherit; text-decoration: none; }
+  img { display: block; max-width: 100%; }
+  code {
+    background: #f5f5f7; border-radius: 6px; padding: 2px 8px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 0.92em; color: #1d1d1f;
+  }
+
+  .nav {
+    position: sticky; top: 0; z-index: 50;
+    background: rgba(255,255,255,0.82);
+    backdrop-filter: saturate(180%) blur(20px);
+    -webkit-backdrop-filter: saturate(180%) blur(20px);
+  }
+  .nav-inner {
+    display: flex; justify-content: space-between; align-items: center;
+    max-width: 1120px;
+    margin: 0 auto;
+    padding: 26px 40px;
+  }
+  .nav-logo { height: 44px; filter: invert(1); display: block; }
+  .nav-link {
+    font-size: 17px; font-weight: 500;
+    color: #1d1d1f;
+    transition: color 0.25s ease;
+    letter-spacing: -0.01em;
+  }
+  .nav-link:hover { color: #86868b; }
+
+  .hero {
+    padding: 16px 32px 160px; text-align: center;
+    max-width: 980px; margin: 0 auto;
+  }
+  .hero-orb {
+    width: clamp(240px, 30vw, 360px);
+    height: clamp(240px, 30vw, 360px);
+    margin: 0 auto 40px;
+    border-radius: 50%;
+    object-fit: cover;
+    display: block;
+  }
+  .hero h1 {
+    font-size: clamp(40px, 6vw, 80px);
+    line-height: 1.04; font-weight: 500;
+    letter-spacing: -0.035em; margin-bottom: 28px;
+  }
+  .hero p.lead {
+    font-size: clamp(17px, 1.6vw, 21px);
+    line-height: 1.5; color: #6e6e73;
+    max-width: 620px; margin: 0 auto 40px;
+  }
+  .btn {
+    display: inline-block;
+    background: #1d1d1f; color: #fff;
+    padding: 15px 30px; border-radius: 999px;
+    font-size: 15px; font-weight: 500;
+    transition: transform 0.2s ease, background 0.2s ease, box-shadow 0.3s ease;
+  }
+  .btn:hover { background: #000; transform: scale(1.02); }
+  .hero .btn {
+    padding: 22px 44px;
+    font-size: 18px;
+    font-weight: 600;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.18);
+  }
+  .hero .btn:hover {
+    transform: scale(1.04);
+    box-shadow: 0 14px 36px rgba(0,0,0,0.24);
+  }
+  .hero .tiny {
+    display: block; margin-top: 20px;
+    color: #86868b; font-size: 13px; line-height: 1.6;
+  }
+
+  .repo {
+    padding: 140px 40px; max-width: 1120px; margin: 0 auto;
+  }
+  .repo h2 {
+    font-size: clamp(36px, 5vw, 64px);
+    line-height: 1.05; font-weight: 500;
+    letter-spacing: -0.03em; margin-bottom: 36px;
+  }
+  /* .repo h2 .muted display:block moved to shine section below */
+  .repo .lead {
+    font-size: 18px; line-height: 1.6;
+    color: #6e6e73; max-width: 780px; margin-bottom: 120px;
+  }
+
+  .timeline {
+    position: relative; padding-left: 96px;
+    border-left: 1px solid #e8e8eb; margin-left: 32px;
+  }
+  .step { position: relative; padding-bottom: 140px; }
+  .step:last-child { padding-bottom: 0; }
+  .step .num {
+    position: absolute; left: -128px; top: 4px;
+    width: 64px; height: 64px;
+    border-radius: 50%; background: #fff;
+    border: 1px solid #e8e8eb;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 13px; color: #86868b; font-weight: 600;
+  }
+  .step h3 {
+    font-size: clamp(28px, 3vw, 40px);
+    font-weight: 500; letter-spacing: -0.022em;
+    margin-bottom: 48px; line-height: 1.1;
+  }
+  .step .desc {
+    font-size: 16px; color: #6e6e73; line-height: 1.65;
+    max-width: 680px; margin-top: 28px;
+  }
+
+  .step.final { padding-bottom: 0; }
+  .step.final .num {
+    width: 80px; height: 80px;
+    left: -136px; top: -8px;
+    border: none; background: transparent;
+    padding: 0;
+    overflow: visible;
+    z-index: 2;
+  }
+  .step.final .num img {
+    width: 100%; height: 100%;
+    filter: drop-shadow(0 14px 28px rgba(0,0,0,0.18));
+  }
+  .step.final h3 {
+    font-size: clamp(36px, 5vw, 56px);
+    font-weight: 500;
+    letter-spacing: -0.03em;
+    margin-bottom: 36px;
+    line-height: 1.04;
+  }
+  .step.final .btn {
+    padding: 17px 34px;
+    font-size: 16px;
+  }
+  .step.final::after {
+    content: '';
+    position: absolute;
+    left: -97px;
+    top: 32px;
+    bottom: -400px;
+    width: 3px;
+    background: #fff;
+    pointer-events: none;
+  }
+
+  .integrations {
+    display: flex; gap: 20px; flex-wrap: nowrap; align-items: flex-start;
+    overflow-x: auto;
+    overflow-y: hidden;
+    padding: 16px 4px 24px;
+    margin: -16px 0 0;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+  }
+  .integrations::-webkit-scrollbar { display: none; }
+  .int {
+    display: flex; flex-direction: column; align-items: center;
+    gap: 16px; width: 128px; flex-shrink: 0;
+    cursor: pointer;
+  }
+  .icon-wrap {
+    width: 128px; height: 128px;
+    border-radius: 28px;
+    overflow: hidden;
+    box-shadow: 0 1px 2px rgba(0,0,0,0.04), 0 10px 28px rgba(0,0,0,0.08);
+    transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.4s ease;
+    background: #fff;
+    will-change: transform;
+  }
+
+  .icon-wrap .img {
+    width: 100%; height: 100%;
+    display: flex; align-items: center; justify-content: center;
+    transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .icon-wrap .img img {
+    width: 100%; height: 100%;
+    object-fit: contain;
+    display: block;
+  }
+  .icon-wrap .img svg {
+    width: 100%; height: 100%; display: block;
+  }
+
+  .int:hover .icon-wrap {
+    transform: translateY(-8px);
+    box-shadow: 0 6px 12px rgba(0,0,0,0.08), 0 28px 48px rgba(0,0,0,0.14);
+  }
+  .int:hover .icon-wrap .img {
+    transform: scale(1.12);
+  }
+
+  .icon-wrap.tile-gmail .img { padding: 22px; }
+  .icon-wrap.tile-stripe { background: #635BFF; }
+  .icon-wrap.tile-stripe .img { padding: 30px; }
+  .icon-wrap.tile-zapier { background: #FF4A00; }
+  .icon-wrap.tile-zapier .img { padding: 26px; }
+  .icon-wrap.tile-health {
+    box-shadow: 0 0 0 1px #f0f0f3, 0 1px 2px rgba(0,0,0,0.04), 0 10px 28px rgba(0,0,0,0.08);
+  }
+
+  .int .label {
+    font-size: 15px; color: #6e6e73; font-weight: 500;
+    transition: color 0.3s ease;
+  }
+  .int:hover .label { color: #1d1d1f; }
+
+  .int.more .icon-wrap {
+    background: transparent;
+    border: 2px dashed #d2d2d7;
+    box-shadow: none;
+    display: flex; align-items: center; justify-content: center;
+    color: #86868b;
+    font-size: 56px; font-weight: 200;
+    line-height: 1;
+  }
+  .int.more .icon-wrap .img {
+    align-items: flex-start;
+    padding-top: 28px;
+  }
+  .int.more:hover .icon-wrap {
+    border-color: #1d1d1f; color: #1d1d1f;
+    transform: translateY(-8px);
+    box-shadow: none;
+  }
+  .int.more:hover .icon-wrap .img { transform: none; }
+  .int.more .label { text-align:center; font-size:13px; line-height:1.5; }
+  .int.more .label small { display:block; color:#86868b; margin-top: 2px; }
+
+  .terminal {
+    background: #1d1d1f; color: #d2d2d7;
+    border-radius: 20px; padding: 32px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 14px; line-height: 1.85; max-width: 780px;
+    overflow-x: auto;
+    white-space: nowrap;
+  }
+  .terminal .ok { color: #6dd76d; }
+  .terminal .dim { color: #6e6e73; }
+  .terminal .add { color: #ffd166; }
+
+  .tree {
+    background: #f5f5f7; border-radius: 20px; padding: 32px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 14px; color: #444; line-height: 1.95; max-width: 780px;
+    overflow-x: auto;
+    white-space: nowrap;
+  }
+  .tree .dim { color: #a1a1a6; }
+  .tree .acc { color: #1d1d1f; font-weight: 600; }
+
+  .footer {
+    padding: 80px 40px 60px;
+    display: flex; flex-direction: column; align-items: flex-start;
+    gap: 18px;
+    font-size: 12px; color: #86868b;
+  }
+  .footer .lg { height: 44px; filter: invert(1); }
+
+  @media (max-width: 720px) {
+    .nav-inner { padding: 16px 20px; }
+    .hero { padding: 40px 20px 100px; }
+    .repo { padding: 80px 20px; }
+    .timeline { padding-left: 0; border-left: none; margin-left: 0; }
+    .step .num { position: static; margin-bottom: 24px; }
+    .step { padding-bottom: 80px; }
+    .repo .lead { margin-bottom: 80px; }
+    .integrations { gap: 16px; }
+    .int { width: 100px; }
+    .int .icon-wrap { width: 88px; height: 88px; border-radius: 20px; }
+    .footer { padding: 60px 20px 40px; }
+  }
+
+  /* === SHINE GRADIENT ON MUTED HEADINGS ===
+     Base = grey, warm yellow band sweeps across as user scrolls. */
+  .muted {
+    background-image: linear-gradient(
+      105deg,
+      #a8a8ad 0%,
+      #a8a8ad 30%,
+      #e8c970 50%,
+      #a8a8ad 70%,
+      #a8a8ad 100%
+    );
+    background-size: 300% 100%;
+    background-position: var(--shine, 100%) 50%;
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    color: transparent;
+  }
+  /* Ensure block-level muted sizes gradient to text width, not block width */
+  .repo h2 .muted {
+    display: block;
+    width: max-content;
+    max-width: 100%;
+  }
+
+  [data-reveal] {
+    opacity: 0;
+    transform: translateY(24px);
+    transition:
+      opacity 0.9s cubic-bezier(0.16, 1, 0.3, 1),
+      transform 0.9s cubic-bezier(0.16, 1, 0.3, 1);
+    will-change: opacity, transform;
+  }
+  [data-reveal].in { opacity: 1; transform: none; }
+  [data-reveal][data-delay="1"] { transition-delay: 0.08s; }
+  [data-reveal][data-delay="2"] { transition-delay: 0.18s; }
+  [data-reveal][data-delay="3"] { transition-delay: 0.28s; }
+  [data-reveal][data-delay="4"] { transition-delay: 0.38s; }
+
+  .hero-orb[data-reveal] {
+    transform: translateY(12px) scale(0.94);
+    transition:
+      opacity 1.1s cubic-bezier(0.16, 1, 0.3, 1),
+      transform 1.1s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .hero-orb[data-reveal].in { transform: none; }
+
+  .integrations .int {
+    opacity: 0;
+    transform: translateY(20px);
+    transition:
+      opacity 0.7s cubic-bezier(0.16, 1, 0.3, 1),
+      transform 0.7s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .integrations.in .int { opacity: 1; transform: none; }
+  .integrations.in .int:nth-child(1) { transition-delay: 0.00s; }
+  .integrations.in .int:nth-child(2) { transition-delay: 0.06s; }
+  .integrations.in .int:nth-child(3) { transition-delay: 0.12s; }
+  .integrations.in .int:nth-child(4) { transition-delay: 0.18s; }
+  .integrations.in .int:nth-child(5) { transition-delay: 0.24s; }
+  .integrations.in .int:nth-child(6) { transition-delay: 0.30s; }
+
+  @media (prefers-reduced-motion: reduce) {
+    [data-reveal], .integrations .int {
+      opacity: 1 !important;
+      transform: none !important;
+      transition: none !important;
+    }
+    .muted {
+      background: none !important;
+      -webkit-text-fill-color: #a8a8ad !important;
+      color: #a8a8ad !important;
+    }
+  }
+</style>
+</head>
+<body>
+
+  <nav class="nav">
+    <div class="nav-inner">
+      <a href="/"><img src="/lamp.svg" class="nav-logo" alt="lamp"></a>
+      <a class="nav-link" href="/how-to-use">How to use</a>
+    </div>
+  </nav>
+
+  <section class="hero">
+    <video class="hero-orb" autoplay loop muted playsinline preload="auto" poster="/orb.png" data-reveal>
+      <source src="/orb.webm" type="video/webm">
+      <source src="/orb.mp4" type="video/mp4">
+    </video>
+    <h1 data-reveal data-delay="1">Lamp: portable context.<br><span class="muted">Usable by AI.</span></h1>
+    <p class="lead" data-reveal data-delay="2">Lamp makes context portable and usable by AI. Connect apps, files, inboxes, notes, and repos into one private layer your agents can read from and act through.</p>
+    <a class="btn" href="#" data-reveal data-delay="3">Continue with GitHub →</a>
+    <span class="tiny">Connect GitHub to create your context vault.<br>Add sources as you go.</span>
+  </section>
+
+  <section class="repo">
+    <h2 data-reveal>Everything you live in.<span class="muted">One repo your AI reads.</span></h2>
+    <p class="lead" data-reveal data-delay="1">Capture where it happens. Lamp commits each event as Markdown and rewrites <code>_summary.md</code> incrementally — only the new delta goes to the model, so the latest context is always one read away. Then any AI you trust reads from your repo, not ours.</p>
+
+    <div class="timeline">
+
+      <div class="step" data-reveal>
+        <div class="num">01</div>
+        <h3>Capture from where it happens</h3>
+        <div class="integrations" data-reveal-stagger>
+
+          <div class="int">
+            <div class="icon-wrap tile-gmail">
+              <div class="img"><img src="/logos/gmail.svg" alt="Gmail"></div>
+            </div>
+            <div class="label">Gmail</div>
+          </div>
+
+          <div class="int">
+            <div class="icon-wrap tile-stripe">
+              <div class="img">
+                <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M13.976 9.15c-2.172-.806-3.356-1.426-3.356-2.409 0-.831.683-1.305 1.901-1.305 2.227 0 4.515.858 6.09 1.631l.89-5.494C18.252.975 15.697 0 12.165 0 9.667 0 7.589.654 6.104 1.872 4.56 3.147 3.757 4.992 3.757 7.218c0 4.039 2.467 5.76 6.476 7.219 2.585.92 3.445 1.574 3.445 2.583 0 .98-.84 1.545-2.354 1.545-1.875 0-4.965-.921-6.99-2.109l-.9 5.555C5.175 22.99 8.385 24 11.714 24c2.641 0 4.843-.624 6.328-1.813 1.664-1.305 2.525-3.236 2.525-5.732 0-4.128-2.524-5.851-6.594-7.305z" fill="#fff"/></svg>
+              </div>
+            </div>
+            <div class="label">Stripe</div>
+          </div>
+
+          <div class="int">
+            <div class="icon-wrap">
+              <div class="img"><img src="/logos/wallet.svg" alt="Wallet"></div>
+            </div>
+            <div class="label">Wallet</div>
+          </div>
+
+          <div class="int">
+            <div class="icon-wrap tile-health">
+              <div class="img"><img src="/logos/health.svg" alt="Health"></div>
+            </div>
+            <div class="label">Health</div>
+          </div>
+
+          <div class="int">
+            <div class="icon-wrap tile-zapier">
+              <div class="img">
+                <svg viewBox="0 0 256 256" xmlns="http://www.w3.org/2000/svg"><path d="M128.08 0c7.231.013 14.343.624 21.256 1.78V76.3l52.831-52.696a128.4 128.4 0 0 1 16.34 13.789 128.5 128.5 0 0 1 13.84 16.312L179.513 106.4h74.715A127.6 127.6 0 0 1 256 127.587v.173c0 7.226-.613 14.306-1.772 21.2H179.5l52.847 52.682a129.6 129.6 0 0 1-13.824 16.312h-.015a128 128 0 0 1-16.326 13.789l-52.846-52.696v74.52a130.3 130.3 0 0 1-21.243 1.781h-.186a130 130 0 0 1-21.23-1.78v-74.52l-52.831 52.695a128.4 128.4 0 0 1-30.18-30.1L76.5 148.96H1.785A127 127 0 0 1 0 127.72v-.371c.012-1.875.135-4.166.311-6.536l.055-.713c.522-6.671 1.419-13.7 1.419-13.7H76.5L23.666 53.705a126 126 0 0 1 13.81-16.286l.026-.026a128 128 0 0 1 16.344-13.789L106.677 76.3V1.78A130 130 0 0 1 127.933 0zm-.013 95.76h-.122a76.7 76.7 0 0 0-27.034 4.902 76.7 76.7 0 0 0-4.915 26.952v.12a76.4 76.4 0 0 0 4.927 26.951 76.6 76.6 0 0 0 27.022 4.902h.122c9.51 0 18.617-1.74 27.022-4.902a76.2 76.2 0 0 0 4.915-26.952v-.12c0-9.484-1.747-18.57-4.915-26.951a76.6 76.6 0 0 0-27.022-4.902" fill="#fff"/></svg>
+              </div>
+            </div>
+            <div class="label">Zapier</div>
+          </div>
+
+          <div class="int more">
+            <div class="icon-wrap"><div class="img">+</div></div>
+            <div class="label">webhooks<small>iOS Shortcuts · email</small></div>
+          </div>
+
+        </div>
+        <p class="desc">Each source uses a dedup key tied to the integration semantics (Gmail message id, webhook id, shortcut id) — retries never double-commit.</p>
+      </div>
+
+      <div class="step" data-reveal>
+        <div class="num">02</div>
+        <h3>Lamp summarizes incrementally</h3>
+        <div class="terminal">
+          <div><span class="dim">$</span> lamp ingest --source=apple-pay</div>
+          <div><span class="ok">✓</span> parsed 1 transaction <span class="dim">// $4.75 · Blue Bottle Coffee</span></div>
+          <div><span class="ok">✓</span> dedup check passed</div>
+          <div><span class="add">+</span> committed 09-14_blue-bottle.md</div>
+          <div><span class="dim">~</span> rewriting _summary.md (delta only)</div>
+          <div><span class="ok">✓</span> totals: <span class="add">$450</span> · Blue Bottle ×8</div>
+        </div>
+        <p class="desc">Only the delta of <code>_summary.md</code> goes to the model on each commit. The latest context is always one read away — no full-history replays.</p>
+      </div>
+
+      <div class="step" data-reveal>
+        <div class="num">03</div>
+        <h3>Read from any AI</h3>
+        <div class="tree">
+          <div><span class="dim">📁</span> <span class="acc">apple-pay/</span></div>
+          <div>&nbsp;&nbsp;<span class="dim">📁</span> 2026/05/W21/24/</div>
+          <div>&nbsp;&nbsp;<span class="dim">📄</span> <span class="acc">_summary.md</span></div>
+          <div><span class="dim">📁</span> health/</div>
+          <div><span class="dim">📁</span> gmail/</div>
+          <div><span class="dim">📁</span> github/</div>
+          <div><span class="dim">📄</span> <span class="acc">AGENTS.md</span> <span class="dim">// instructions for coding agents</span></div>
+        </div>
+        <p class="desc">Any agent you trust does <code>git pull</code> and reads <code>AGENTS.md</code> to discover the structure. No vendor lock-in. Your knowledge never leaves your hands.</p>
+      </div>
+
+      <div class="step final" data-reveal>
+        <div class="num"><img src="/orb.png" alt="lamp"></div>
+        <h3>Your second brain.<br>Owned by you.</h3>
+        <a class="btn" href="#">Continue with GitHub →</a>
+      </div>
+
+    </div>
+  </section>
+
+  <footer class="footer">
+    <img src="/lamp.svg" class="lg" alt="lamp">
+    <div>© 2026 Lamp AI, Inc.</div>
+  </footer>
+
+  <script>
+    (function() {
+      var prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (prefersReduced) {
+        document.querySelectorAll('[data-reveal], [data-reveal-stagger]').forEach(function(el){ el.classList.add('in'); });
+        return;
+      }
+
+      var io = new IntersectionObserver(function(entries) {
+        entries.forEach(function(entry) {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('in');
+            io.unobserve(entry.target);
+          }
+        });
+      }, { threshold: 0.12, rootMargin: '0px 0px -8% 0px' });
+
+      document.querySelectorAll('[data-reveal], [data-reveal-stagger]').forEach(function(el) {
+        io.observe(el);
+      });
+
+      /* === SCROLL-DRIVEN SHINE on .muted headings === */
+      var muteds = Array.prototype.slice.call(document.querySelectorAll('.muted'));
+      if (muteds.length && !prefersReduced) {
+        var ticking = false;
+        function updateShine() {
+          var vh = window.innerHeight;
+          muteds.forEach(function(el) {
+            var rect = el.getBoundingClientRect();
+            var center = rect.top + rect.height / 2;
+            // Extended range: element starts shining when its center is
+            // 80% into the viewport from the bottom, finishes shining
+            // when its center is 80% from the top.
+            // p = 0 → bg-pos 100% → dark off-left (about to enter)
+            // p = 1 → bg-pos 0%   → dark off-right (already passed)
+            var p = (vh * 0.85 - center) / (vh * 0.7);
+            p = Math.max(0, Math.min(1, p));
+            // Invert so dark moves LEFT → RIGHT as user scrolls DOWN
+            el.style.setProperty('--shine', ((1 - p) * 100).toFixed(2) + '%');
+          });
+          ticking = false;
+        }
+        function onScroll() {
+          if (!ticking) {
+            window.requestAnimationFrame(updateShine);
+            ticking = true;
+          }
+        }
+        window.addEventListener('scroll', onScroll, { passive: true });
+        window.addEventListener('resize', onScroll, { passive: true });
+        updateShine();
+      }
+    })();
+  </script>
+
+</body>
+</html>
